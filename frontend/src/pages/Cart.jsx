@@ -6,7 +6,12 @@ import { useWishlist } from "../wishlist";
 import Steps from "../components/Steps";
 import { ErrorBox } from "../components/ui";
 
-const tints = ["#F1E6C8", "#E8D9A8", "#EDE4CF", "#DDD0B0"];
+const tints = [
+  "rgb(var(--uc-sand))",
+  "rgb(var(--uc-mist))",
+  "rgb(var(--uc-card))",
+  "rgb(var(--uc-line))",
+];
 const inr = (n) => `₹ ${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 export default function Cart() {
@@ -25,7 +30,9 @@ export default function Cart() {
   const remove = (item) => run(api(`/cart/items/${item.id}`, { method: "DELETE" }));
   const toWishlist = async (item) => { await run(api(`/cart/items/${item.id}/move-to-wishlist`, { method: "POST" })); reloadWishlist(); };
 
-  if (!cart) return <p className="text-muted">{error || "Loading..."}</p>;
+  if (!cart) return error
+    ? <ErrorBox>{error}</ErrorBox>
+    : <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading cart...</p>;
 
   if (cart.items.length === 0) {
     return (
@@ -52,8 +59,8 @@ export default function Cart() {
         <div className="card divide-y divide-line">
           {cart.items.map((item) => (
             <div key={item.id} className="flex flex-wrap items-start gap-4 p-5">
-              <Link to={`/products/${item.product_id}`} className="block h-20 w-20 shrink-0 overflow-hidden rounded-lg" style={{ background: tints[item.product_id % 4] }}>
-                {item.image && <img src={imageUrl(item.image)} alt="" className="h-full w-full object-cover" />}
+              <Link to={`/products/${item.product_id}`} aria-label={`View ${item.name}`} className="block h-20 w-20 shrink-0 overflow-hidden rounded-lg" style={{ background: tints[item.product_id % 4] }}>
+                {item.image && <img src={imageUrl(item.image)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
               </Link>
               <div className="min-w-[180px] flex-1">
                 <Link to={`/products/${item.product_id}`} className="font-bold">{item.name}</Link>

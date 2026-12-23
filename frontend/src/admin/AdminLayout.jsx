@@ -19,9 +19,9 @@ export default function AdminLayout() {
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Fixed Sidebar */}
-      <aside className="flex h-screen w-[260px] shrink-0 flex-col overflow-y-auto bg-ink px-4 py-8 text-cream">
+      <aside className="flex h-screen w-[260px] shrink-0 flex-col overflow-y-auto bg-ink px-4 py-8 text-mist">
         <p className="px-4 font-display text-2xl font-bold">UrbanCart</p>
-        <p className="mb-8 px-4 text-xs text-[#CFC6AE]">Admin panel</p>
+        <p className="mb-8 px-4 text-xs text-mist/80">Admin panel</p>
 
         <nav className="flex flex-1 flex-col gap-1">
           {items.map(([to, text]) => (
@@ -41,7 +41,7 @@ export default function AdminLayout() {
         </nav>
 
         <button
-          className="px-4 py-3 text-left text-sm text-[#CFC6AE] hover:text-white transition-colors"
+          className="px-4 py-3 text-left text-sm text-mist/80 hover:text-card transition-colors"
           onClick={async () => {
             const ok = await modal.confirm({
               title: "Confirm Logout",

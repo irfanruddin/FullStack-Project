@@ -50,11 +50,11 @@ export default function Login() {
       <ErrorBox>{error}</ErrorBox>
       <form onSubmit={submit} noValidate>
         <Field label="Email or phone number">
-          <input className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)}
+          <input className="input login-input" value={identifier} onChange={(e) => setIdentifier(e.target.value)}
             placeholder={seller ? "shop@example.com" : "you@example.com"} autoComplete="username" />
         </Field>
         <Field label="Password">
-          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} className="login-input" autoComplete="current-password" />
         </Field>
         <div className="mb-6 flex items-center justify-between text-sm">
           <label className="flex items-center gap-2">
@@ -62,11 +62,14 @@ export default function Login() {
           </label>
           <Link className="link" to="/forgot-password">Forgot password?</Link>
         </div>
-        <button className="btn-gold w-full min-h-[50px]" disabled={busy}>{busy ? "Please wait..." : seller ? "Seller log in" : "Log in"}</button>
+        <button className="btn-gold mx-auto flex w-3/4 max-w-[300px] min-h-[50px]" disabled={busy}>{busy ? "Please wait..." : seller ? "Seller log in" : "Log in"}</button>
       </form>
-      <hr className="my-6 border-line" />
-      <p className="text-center text-sm text-muted mb-3">{seller ? "Want to sell on UrbanCart?" : "New to UrbanCart?"}</p>
-      <Link to={seller ? "/seller/apply" : "/register"} className="btn-outline w-full min-h-[50px]">
+      <div className="my-6 flex items-center gap-3 text-sm text-muted">
+        <span className="h-px flex-1 bg-line" aria-hidden="true" />
+        <span>{seller ? "Want to sell on UrbanCart?" : "New to UrbanCart?"}</span>
+        <span className="h-px flex-1 bg-line" aria-hidden="true" />
+      </div>
+      <Link to={seller ? "/seller/apply" : "/register"} className="btn-outline mx-auto flex w-3/4 max-w-[300px] min-h-[50px]">
         {seller ? "Apply to become a seller" : "Create your account"}
       </Link>
       {!seller && <p className="mt-5 text-center text-sm"><Link className="link" to="/seller/apply">Want to sell? Become a seller</Link></p>}

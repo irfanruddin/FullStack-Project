@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from ..config import settings
 from ..database import get_db
-from ..models import Order, OrderItem, OrderStatusHistory, Product, ReturnRequest, User
+from ..models import Order, OrderItem, OrderStatusHistory, Product, ReturnRequest, Review, User
 from ..security import require_role
 
 router = APIRouter(tags=["Customer orders"])
@@ -58,7 +58,25 @@ def _refund_status(db: Session, order: Order) -> str:
     return "not_applicable"
 
 
-def _order_payload(db: Session, order: Order) -> dict:
+def _reviewed_product_ids(db: Session, customer_id: int, product_ids: set[int]) -> set[int]:
+    if not product_ids:
+        return set()
+    rows = db.query(Review.product_id).filter(
+        Review.user_id == customer_id,
+        Review.product_id.in_(product_ids),
+    ).all()
+    return {row[0] for row in rows}
+
+
+def _order_payload(
+    db: Session,
+    order: Order,
+    reviewed_product_ids: set[int] | None = None,
+) -> dict:
+    if reviewed_product_ids is None:
+        reviewed_product_ids = _reviewed_product_ids(
+            db, order.customer_id, {item.product_id for item in order.items}
+        )
     history = db.query(OrderStatusHistory).filter(
         OrderStatusHistory.order_id == order.id
     ).order_by(OrderStatusHistory.changed_at.asc(), OrderStatusHistory.id.asc()).all()
@@ -84,6 +102,7 @@ def _order_payload(db: Session, order: Order) -> dict:
             "name": item.name,
             "price": float(item.price),
             "quantity": item.quantity,
+            "has_reviewed": item.product_id in reviewed_product_ids,
         } for item in order.items],
         "tracking": [{
             "status": entry.status,
@@ -112,7 +131,12 @@ def customer_order_history(
     orders = (db.query(Order).options(joinedload(Order.items), joinedload(Order.seller))
               .filter(Order.customer_id == user.id, Order.status != "pending_payment")
               .order_by(Order.placed_at.desc(), Order.id.desc()).all())
-    return [_order_payload(db, order) for order in orders]
+    product_ids = {item.product_id for order in orders for item in order.items}
+    reviewed_product_ids = _reviewed_product_ids(db, user.id, product_ids)
+    return [
+        _order_payload(db, order, reviewed_product_ids)
+        for order in orders
+    ]
 
 
 @router.get("/orders/{order_id}")

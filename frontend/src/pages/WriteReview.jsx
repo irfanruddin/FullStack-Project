@@ -52,11 +52,11 @@ export default function WriteReview() {
         <p className="font-bold">Your rating</p>
         <div className="mb-5 mt-2 flex items-center gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button type="button" key={n} onClick={() => setRating(n)} aria-label={`${n} stars`} className={`text-5xl leading-none ${n <= rating ? "text-gold" : "text-[#C9BC99]"}`}>{n <= rating ? "★" : "☆"}</button>
+            <button type="button" key={n} onClick={() => setRating(n)} aria-label={`${n} stars`} className={`text-5xl leading-none ${n <= rating ? "text-gold" : "text-line"}`}>{n <= rating ? "★" : "☆"}</button>
           ))}
           <span className="ml-3 font-bold">{words[rating]}</span>
         </div>
-        <Field label="Review title (optional)"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="Sum it up in a few words" /></Field>
+        <Field label="Review title (optional)"><input className="input customer-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="Sum it up in a few words" /></Field>
         <Field label="Your review"><textarea className="input min-h-[140px] py-3" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} placeholder="What did you like or dislike about this product?" /></Field>
         <p className="mb-4 text-right text-xs text-muted">{body.length}/2000</p>
         <div className="flex gap-3">

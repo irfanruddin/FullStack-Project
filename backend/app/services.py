@@ -188,9 +188,9 @@ def invoice_html(order: Order) -> str:
         f"<td class='r'>{q(i.price * i.quantity)}</td></tr>" for i in order.items)
     method = "Cash on Delivery" if order.payment_method == "cod" else "Online payment (test mode)"
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Invoice {e(order.order_number)}</title>
-<style>body{{font-family:Arial,sans-serif;color:#26211A;max-width:760px;margin:30px auto;padding:0 20px}}
-h1{{margin:0}} table{{width:100%;border-collapse:collapse;margin-top:20px}} th,td{{border-bottom:1px solid #ddd;padding:8px;text-align:left}}
-.r{{text-align:right}} .tot td{{border:0}} .b{{font-weight:bold}} .muted{{color:#5E5546;font-size:14px}}</style></head><body>
+<style>body{{font-family:Arial,sans-serif;color:#000000;max-width:760px;margin:30px auto;padding:0 20px}}
+h1{{margin:0}} table{{width:100%;border-collapse:collapse;margin-top:20px}} th,td{{border-bottom:1px solid #DCE2E8;padding:8px;text-align:left}}
+.r{{text-align:right}} .tot td{{border:0}} .b{{font-weight:bold}} .muted{{color:#5A6269;font-size:14px}}</style></head><body>
 <h1>UrbanCart</h1><p class="muted">Tax invoice</p>
 <p><b>Invoice for order {e(order.order_number)}</b><br>Date: {order.placed_at:%d %b %Y}<br>Sold by: {e(order.seller.shop_name)}</p>
 <p><b>Deliver to</b><br>{e(order.ship_name)}, {e(order.ship_phone)}<br>{e(order.ship_street)}, {e(order.ship_city)}, {e(order.ship_state)} {e(order.ship_pincode)}</p>

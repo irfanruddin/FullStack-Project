@@ -1,0 +1,17 @@
+User-agent: *
+Disallow: /admin
+Disallow: /seller
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /payment
+Disallow: /orders
+Disallow: /wishlist
+Disallow: /order-confirmed
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /products/*/review
+
+Sitemap: https://TODO-SET-LIVE-URL/sitemap.xml

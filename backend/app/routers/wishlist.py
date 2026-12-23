@@ -5,17 +5,34 @@ from ..database import get_db
 from ..models import WishlistItem, Product, User
 from ..security import require_role
 from ..services import add_item
-from .catalogue import base_query, card
+from .catalogue import base_query, card, rating_subquery, sold_subquery
 
 router = APIRouter(prefix="/wishlist", tags=["Wishlist"])
 
 
 @router.get("")
 def list_wishlist(user: User = Depends(require_role("customer")), db: Session = Depends(get_db)):
-    q, _r, _s = base_query(db)
-    rows = (q.join(WishlistItem, WishlistItem.product_id == Product.id)
-            .filter(WishlistItem.user_id == user.id).order_by(WishlistItem.id.desc()).all())
-    return [card(row) for row in rows]
+    ratings, sold = rating_subquery(db), sold_subquery(db)
+    rows = (
+        db.query(Product, ratings.c.avg, ratings.c.cnt, sold.c.sold)
+        .outerjoin(ratings, ratings.c.pid == Product.id)
+        .outerjoin(sold, sold.c.pid == Product.id)
+        .join(WishlistItem, WishlistItem.product_id == Product.id)
+        .filter(WishlistItem.user_id == user.id)
+        .order_by(WishlistItem.id.desc())
+        .all()
+    )
+    return [
+        {
+            **card(row),
+            "unavailable": (
+                row[0].status != "active"
+                or row[0].seller.status != "approved"
+                or row[0].seller.user.status != "active"
+            ),
+        }
+        for row in rows
+    ]
 
 
 # This route must come before "/{product_id}" so "move-all-to-cart" is not read as an id.

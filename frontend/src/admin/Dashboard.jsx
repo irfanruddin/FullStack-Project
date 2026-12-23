@@ -16,8 +16,8 @@ import {
 export default function Dashboard() {
   const { data, error, reload } = useFetch("/admin/dashboard");
   const navigate = useNavigate();
-  if (error) return <p className="text-red-800">{error}</p>;
-  if (!data) return <p className="text-muted">Loading...</p>;
+  if (error) return <p className="text-red-800" role="alert">{error}</p>;
+  if (!data) return <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading dashboard...</p>;
   const t = data.totals;
   const approve = async (id) => {
     await api(`/admin/sellers/${id}/approve`, { method: "PATCH" });

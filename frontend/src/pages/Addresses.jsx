@@ -38,13 +38,13 @@ export default function Addresses() {
             <Link to="/account/addresses/new" className="btn-gold">Add a new address</Link>
           </div>
           <ErrorBox>{error}</ErrorBox>
-          {list === null ? <p className="text-muted">Loading...</p> : (
+          {list === null ? <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading addresses...</p> : (
             <div className="grid gap-5 lg:grid-cols-2">
               {list.map((a) => (
                 <div key={a.id} className="card p-6">
                   <div className="mb-3 flex gap-2 text-xs font-bold">
                     <span className="rounded-full bg-line px-3 py-1">{a.label}</span>
-                    {a.is_default && <span className="rounded-full bg-[#DCEFD9] px-3 py-1 text-green-800">Default</span>}
+                    {a.is_default && <span className="rounded-full bg-green-100 px-3 py-1 text-green-800">Default</span>}
                   </div>
                   <p className="font-bold">{a.full_name}</p>
                   <p className="text-sm text-muted">{a.street}</p>
@@ -59,7 +59,7 @@ export default function Addresses() {
                   </div>
                 </div>
               ))}
-              <Link to="/account/addresses/new" className="flex min-h-[170px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#C9BC99] bg-card">
+              <Link to="/account/addresses/new" className="flex min-h-[170px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-card">
                 <span className="font-bold">Add a new address</span>
                 <span className="text-sm text-muted">Street, city and pincode</span>
               </Link>

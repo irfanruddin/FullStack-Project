@@ -33,7 +33,7 @@ export default function Users() {
       </div>
       <Card title="Customer accounts">
         {(error || loadError) && <p className="mb-3 text-sm font-bold text-red-800">{error || loadError}</p>}
-        {!data ? <p className="text-muted">Loading...</p> : data.items.length === 0 ? <Empty>No users found.</Empty> : (
+        {!data ? <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading users...</p> : data.items.length === 0 ? <Empty>No users found.</Empty> : (
           <table className="w-full"><thead><tr><Th>Name</Th><Th>Email</Th><Th>Joined</Th><Th>Orders</Th><Th>Status</Th><Th /></tr></thead>
             <tbody>{data.items.map((u) => (
               <tr key={u.id}><Td>{u.name}</Td><Td>{u.email}</Td><Td>{fmtDate(u.joined)}</Td><Td>{u.orders}</Td><Td><Pill s={u.status} /></Td>

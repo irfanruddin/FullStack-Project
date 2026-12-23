@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth";
 import LogoutConfirmModal from "../LogoutConfirmModal";
 import { useState } from "react";
@@ -15,6 +15,7 @@ export default function SellerLayout() {
   const { user, logout } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   return <div className="seller-shell">
     <aside className="seller-sidebar">
       <button className="seller-brand" onClick={() => navigate("/seller/dashboard")}>UrbanCart<span>Seller panel</span></button>
@@ -28,8 +29,8 @@ export default function SellerLayout() {
       </div>
     </aside>
     <div className="seller-main-wrap">
-      <header className="seller-topbar"><span>Seller workspace</span><span className="seller-topbar-name">{user?.name || "Seller"}</span></header>
-      <main className="seller-main"><Outlet /></main>
+      <header className="seller-topbar"><span>Seller workspace</span></header>
+      <main className={`seller-main${location.pathname === "/seller/products" ? " seller-main-products" : ""}`}><Outlet /></main>
     </div>
     <LogoutConfirmModal isOpen={confirmLogout} onCancel={() => setConfirmLogout(false)} onConfirm={() => { setConfirmLogout(false); logout(); navigate("/login", {replace:true}); }} />
   </div>;

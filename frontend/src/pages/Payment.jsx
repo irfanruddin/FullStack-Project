@@ -64,25 +64,25 @@ export default function Payment() {
     <div>
       <Steps current={2} />
       <h1 className="font-display text-4xl mb-4">Online payment</h1>
-      <div className="mb-6 rounded-lg border border-gold bg-[#F3E2A5] px-5 py-3 text-sm font-bold">Test mode: no real money is charged. Enter any test details.</div>
+      <div className="mb-6 rounded-lg border border-gold bg-sand px-5 py-3 text-sm font-bold">Test mode: no real money is charged. Enter any test details.</div>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <form onSubmit={pay} className="card p-6" noValidate>
           <h2 className="font-display text-2xl mb-4">Pay with</h2>
           <div className="mb-6 flex gap-3">
-            {["card", "upi"].map((t) => <button type="button" key={t} onClick={() => setTab(t)} className={`rounded-full px-6 py-2 text-sm uppercase ${tab === t ? "bg-gold font-bold" : "border border-line bg-cream"}`}>{t}</button>)}
+            {["card", "upi"].map((t) => <button type="button" key={t} onClick={() => setTab(t)} className={`rounded-full px-6 py-2 text-sm uppercase ${tab === t ? "bg-gold font-bold" : "border border-line bg-mist"}`}>{t}</button>)}
           </div>
           <ErrorBox>{error}</ErrorBox>
           {tab === "card" ? (
             <>
-              <Field label="Card number"><input className="input" value={f.card_number} onChange={set("card_number")} placeholder="0000 0000 0000 0000" inputMode="numeric" /></Field>
-              <Field label="Name on card"><input className="input" value={f.name} onChange={set("name")} /></Field>
+              <Field label="Card number"><input className="input customer-input" value={f.card_number} onChange={set("card_number")} placeholder="0000 0000 0000 0000" inputMode="numeric" /></Field>
+              <Field label="Name on card"><input className="input customer-input" value={f.name} onChange={set("name")} /></Field>
               <div className="grid gap-x-6 sm:grid-cols-2">
-                <Field label="Expiry"><input className="input" value={f.expiry} onChange={set("expiry")} placeholder="MM/YY" /></Field>
-                <Field label="CVV"><input className="input" value={f.cvv} onChange={set("cvv")} placeholder="000" inputMode="numeric" /></Field>
+                <Field label="Expiry"><input className="input customer-input" value={f.expiry} onChange={set("expiry")} placeholder="MM/YY" /></Field>
+                <Field label="CVV"><input className="input customer-input" value={f.cvv} onChange={set("cvv")} placeholder="000" inputMode="numeric" /></Field>
               </div>
             </>
           ) : (
-            <Field label="UPI id"><input className="input" value={f.upi_id} onChange={set("upi_id")} placeholder="name@bank" /></Field>
+            <Field label="UPI id"><input className="input customer-input" value={f.upi_id} onChange={set("upi_id")} placeholder="name@bank" /></Field>
           )}
           <button className="btn-gold mt-2 w-full min-h-[52px]" disabled={busy}>{busy ? "Processing..." : `Pay ${inr(order.total)}`}</button>
           <p className="mt-4 text-xs text-muted">To see a failed payment, use a card number ending in 0000, or a UPI id containing "fail". Anything else succeeds.</p>

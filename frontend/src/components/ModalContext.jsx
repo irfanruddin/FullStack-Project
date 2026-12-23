@@ -84,6 +84,7 @@ export function ModalProvider({ children }) {
         isPrompt: true,
         fields: config.fields || null,
         validate: config.validate || null,
+        customerInput: Boolean(config.customerInput),
       });
     },
     [open]
@@ -134,7 +135,7 @@ export function ModalProvider({ children }) {
       case "warning":
       case "logout":
         return (
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700 border border-amber-200">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sand text-gold-dark border border-gold/30">
             <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
@@ -151,7 +152,7 @@ export function ModalProvider({ children }) {
       case "info":
       default:
         return (
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F1E6C8] text-[#7A5F10] border border-line">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sand text-gold-dark border border-line">
             <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -166,7 +167,7 @@ export function ModalProvider({ children }) {
       case "delete":
         return "flex-1 rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700 shadow-sm";
       case "warning":
-        return "flex-1 rounded-xl bg-amber-600 px-5 py-3 font-bold text-white transition hover:bg-amber-700 shadow-sm";
+        return "flex-1 rounded-xl bg-gold px-5 py-3 font-bold text-ink transition hover:brightness-95 shadow-sm";
       case "success":
         return "flex-1 rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700 shadow-sm";
       case "info":
@@ -205,7 +206,7 @@ export function ModalProvider({ children }) {
               type="button"
               onClick={() => close(modalState.isPrompt ? null : false)}
               aria-label="Close"
-              className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-neutral-200/50 hover:text-ink transition-colors"
+              className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-mist/70 hover:text-ink transition-colors"
             >
               <span className="text-xl font-bold leading-none">✕</span>
             </button>
@@ -252,7 +253,7 @@ export function ModalProvider({ children }) {
                       ) : (
                         <input
                           ref={idx === 0 ? inputRef : undefined}
-                          className="input !min-h-[42px] text-sm"
+                          className={`input !min-h-[42px] text-sm ${modalState.customerInput ? "customer-input" : ""}`}
                           type={f.type || "text"}
                           placeholder={f.placeholder}
                           value={formValues[f.name] || ""}
@@ -271,7 +272,7 @@ export function ModalProvider({ children }) {
                   <div>
                     <input
                       ref={inputRef}
-                      className="input !min-h-[44px] text-sm"
+                      className={`input !min-h-[44px] text-sm ${modalState.customerInput ? "customer-input" : ""}`}
                       placeholder={modalState.placeholder}
                       value={formValues.value || ""}
                       onChange={(e) =>
@@ -288,7 +289,7 @@ export function ModalProvider({ children }) {
                     <button
                       type="button"
                       onClick={() => close(null)}
-                      className="flex-1 rounded-xl border border-line bg-card px-5 py-3 font-bold text-ink transition hover:bg-neutral-100"
+                      className="flex-1 rounded-xl border border-line bg-card px-5 py-3 font-bold text-ink transition hover:bg-mist"
                     >
                       {modalState.cancelText || "Cancel"}
                     </button>
@@ -310,7 +311,7 @@ export function ModalProvider({ children }) {
                   <button
                     type="button"
                     onClick={() => close(false)}
-                    className="flex-1 rounded-xl border border-line bg-card px-5 py-3 font-bold text-ink transition hover:bg-neutral-100"
+                    className="flex-1 rounded-xl border border-line bg-card px-5 py-3 font-bold text-ink transition hover:bg-mist"
                   >
                     {modalState.cancelText || "Cancel"}
                   </button>

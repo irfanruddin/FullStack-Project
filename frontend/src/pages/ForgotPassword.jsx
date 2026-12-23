@@ -45,7 +45,7 @@ export default function ForgotPassword() {
           <p className="mt-2 mb-6 text-muted">Enter the email or phone number you signed up with.</p>
           <ErrorBox>{error}</ErrorBox>
           <form onSubmit={send} noValidate>
-            <Field label="Email or phone number"><input className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="you@example.com" /></Field>
+            <Field label="Email or phone number"><input className="input customer-input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="you@example.com" /></Field>
             <button className="btn-gold w-full min-h-[50px]" disabled={busy}>{busy ? "Please wait..." : "Send reset link"}</button>
           </form>
           <p className="mt-6 text-center text-sm"><Link className="link" to="/login">Back to log in</Link></p>

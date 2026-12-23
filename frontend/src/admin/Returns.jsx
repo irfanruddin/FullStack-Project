@@ -32,7 +32,7 @@ export default function Returns() {
       <div className="mb-5"><Tabs items={tabs} active={status} onChange={(k) => { setStatus(k); setPage(1); }} /></div>
       <Card title="All returns">
         {(error || loadError) && <p className="mb-3 text-sm font-bold text-red-800">{error || loadError}</p>}
-        {!data ? <p className="text-muted">Loading...</p> : data.items.length === 0 ? <Empty>No returns in this list.</Empty> : (
+        {!data ? <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading returns...</p> : data.items.length === 0 ? <Empty>No returns in this list.</Empty> : (
           <table className="w-full"><thead><tr><Th>Order</Th><Th>Item</Th><Th>Customer</Th><Th>Seller</Th><Th>Refund</Th><Th>Requested</Th><Th>Status</Th><Th /></tr></thead>
             <tbody>{data.items.map((r) => (
               <tr key={r.id}><Td><Link className="link" to={`/admin/orders/${r.order_id}`}>{r.order_number}</Link></Td><Td>{r.item} (x{r.quantity})<br /><span className="text-xs text-muted">{r.reason}</span></Td>

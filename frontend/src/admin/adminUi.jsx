@@ -24,8 +24,8 @@ export async function fetchBlob(path) {
 }
 
 const tones = {
-  green: "bg-[#DCEFD9] text-green-800", yellow: "bg-[#F3E2A5] text-gold-dark",
-  red: "bg-[#F4D3D0] text-red-800", grey: "bg-line text-body",
+  green: "bg-green-100 text-green-800", yellow: "bg-sand text-gold-dark",
+  red: "bg-red-100 text-red-800", grey: "bg-line text-body",
 };
 const toneOf = {
   active: "green", approved: "green", shipped: "green", delivered: "green", refunded: "green",

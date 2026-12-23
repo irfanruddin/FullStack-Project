@@ -10,7 +10,7 @@ const inr = (n) => `₹ ${Number(n).toLocaleString("en-IN", { minimumFractionDig
 function Option({ on, onClick, title, sub, right }) {
   return (
     <button type="button" onClick={onClick}
-      className={`flex w-full items-center gap-4 rounded-lg border p-4 text-left ${on ? "border-gold bg-[#F3E2A5]" : "border-line bg-cream"}`}>
+      className={`flex w-full items-center gap-4 rounded-lg border p-4 text-left ${on ? "border-gold bg-sand" : "border-line bg-mist"}`}>
       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card`}>{on && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}</span>
       <span className="flex-1"><span className="block font-bold">{title}</span><span className="block text-sm text-muted">{sub}</span></span>
       {right}
@@ -38,7 +38,9 @@ export default function Checkout() {
   }
   useEffect(() => { load(); }, []);
 
-  if (!cart || !addresses) return <p className="text-muted">{error || "Loading..."}</p>;
+  if (!cart || !addresses) return error
+    ? <ErrorBox>{error}</ErrorBox>
+    : <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading checkout...</p>;
   if (cart.items.length === 0) return <Navigate to="/cart" replace />;
 
   async function removeUnavailable() {
@@ -72,7 +74,7 @@ export default function Checkout() {
       <Steps current={2} />
       <h1 className="font-display text-4xl mb-6">Checkout</h1>
       {blocked && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-red-700 bg-[#F4D3D0] p-5">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-red-300 bg-red-50 p-5">
           <div>
             <p className="font-bold text-red-900">{problems.length === 1 ? "One item is no longer available" : `${problems.length} items are no longer available`}</p>
             <p className="text-sm text-red-900">{problems.map((p) => `${p.name} (${p.message})`).join(" ")} Remove them to continue, or go back to your cart.</p>
@@ -95,7 +97,7 @@ export default function Checkout() {
                   title={`${a.full_name}${a.is_default ? "  (default)" : ""}`} sub={`${a.street}, ${a.city}, ${a.state} ${a.pincode}`}
                   right={<Link to={`/account/addresses/${a.id}/edit?return=/checkout`} className="link text-sm" onClick={(e) => e.stopPropagation()}>Edit</Link>} />
               ))}
-              <Link to="/account/addresses/new?return=/checkout" className="flex min-h-[72px] items-center justify-center rounded-lg border-2 border-dashed border-[#C9BC99] bg-cream font-bold text-gold-dark">+ Add a new address</Link>
+              <Link to="/account/addresses/new?return=/checkout" className="flex min-h-[72px] items-center justify-center rounded-lg border-2 border-dashed border-line bg-mist font-bold text-gold-dark">+ Add a new address</Link>
             </div>
           </section>
 

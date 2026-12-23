@@ -5,6 +5,80 @@ import { useCart } from "../cartContext";
 import { useAuth } from "../auth";
 import LogoutConfirmModal from "./LogoutConfirmModal";
 
+function NavIcon({ name }) {
+  const paths = {
+    home: (
+      <>
+        <path d="m3 10 9-7 9 7" />
+        <path d="M5 9v11h14V9M9 20v-6h6v6" />
+      </>
+    ),
+    wishlist: (
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+    ),
+    cart: (
+      <>
+        <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 7H6" />
+        <circle cx="10" cy="20" r="1" />
+        <circle cx="18" cy="20" r="1" />
+      </>
+    ),
+    account: (
+      <>
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 21a7 7 0 0 1 14 0" />
+      </>
+    ),
+    dashboard: (
+      <>
+        <rect x="3" y="3" width="8" height="8" rx="1" />
+        <rect x="13" y="3" width="8" height="5" rx="1" />
+        <rect x="13" y="10" width="8" height="11" rx="1" />
+        <rect x="3" y="13" width="8" height="8" rx="1" />
+      </>
+    ),
+    orders: (
+      <>
+        <path d="M6 3h12a2 2 0 0 1 2 2v16H4V5a2 2 0 0 1 2-2Z" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
+      </>
+    ),
+    store: (
+      <>
+        <path d="M3 10h18l-1.5-6h-15L3 10Z" />
+        <path d="M5 10v10h14V10M9 20v-6h6v6" />
+      </>
+    ),
+    login: (
+      <>
+        <path d="M14 8l4 4-4 4M18 12H8" />
+        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7" />
+      </>
+    ),
+    logout: (
+      <>
+        <path d="m10 8-4 4 4 4M6 12h10" />
+        <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      className="h-4 w-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
+
 function Header() {
   const { user, logout } = useAuth();
   const { count } = useCart();
@@ -13,25 +87,93 @@ function Header() {
   const [searchParams] = useSearchParams();
   const urlQ = searchParams.get("q") || "";
   const [searchVal, setSearchVal] = useState(urlQ);
+  const [suggestions, setSuggestions] = useState([]);
+  const [suggestionIndex, setSuggestionIndex] = useState(-1);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [suggestionError, setSuggestionError] = useState("");
+  const [suggestionsEnabled, setSuggestionsEnabled] = useState(true);
 
   useEffect(() => {
     setSearchVal(urlQ);
   }, [urlQ]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    let active = true;
     const query = searchVal.trim();
+    if (!suggestionsEnabled) {
+      setSuggestionsOpen(false);
+      setSuggestionError("");
+      return () => { active = false; };
+    }
+    if (query.length < 2) {
+      setSuggestions([]);
+      setSuggestionsOpen(false);
+      setSuggestionIndex(-1);
+      setSuggestionError("");
+      return () => { active = false; };
+    }
+
+    const timer = setTimeout(() => {
+      api(`/products/suggestions?q=${encodeURIComponent(query)}`, { auth: false })
+        .then((items) => {
+          if (!active) return;
+          setSuggestions(items);
+          setSuggestionsOpen(items.length > 0);
+          setSuggestionIndex(-1);
+          setSuggestionError("");
+        })
+        .catch((error) => {
+          if (!active) return;
+          setSuggestions([]);
+          setSuggestionsOpen(true);
+          setSuggestionError(error.message || "Suggestions could not be loaded.");
+        });
+    }, 300);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchVal, suggestionsEnabled]);
+
+  const submitSearch = (searchText) => {
+    const query = searchText.trim();
     const next = new URLSearchParams();
     if (query) next.set("q", query);
 
-    // Preserve existing category_id filter if present on products/search
-    const existingCat = searchParams.get("category_id");
-    if (existingCat) {
-      next.set("category_id", existingCat);
-    }
+    // Keep active listing filters, but start the new search on the first page.
+    ["category_id", "sub_id", "min_price", "max_price", "rating", "in_stock", "sort", "seller_id"].forEach((key) => {
+      const value = searchParams.get(key);
+      if (value) next.set(key, value);
+    });
 
+    setSuggestionsOpen(false);
+    setSuggestionIndex(-1);
+    setSuggestionsEnabled(false);
     const qs = next.toString();
     navigate(qs ? `/products?${qs}` : "/products");
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    submitSearch(searchVal);
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "Escape") {
+      setSuggestionsOpen(false);
+      setSuggestionIndex(-1);
+      setSuggestionsEnabled(false);
+    } else if (suggestionsOpen && suggestions.length > 0 && e.key === "ArrowDown") {
+      e.preventDefault();
+      setSuggestionIndex((index) => (index + 1) % suggestions.length);
+    } else if (suggestionsOpen && suggestions.length > 0 && e.key === "ArrowUp") {
+      e.preventDefault();
+      setSuggestionIndex((index) => (index <= 0 ? suggestions.length - 1 : index - 1));
+    } else if (suggestionsOpen && suggestionIndex >= 0 && e.key === "Enter") {
+      e.preventDefault();
+      submitSearch(suggestions[suggestionIndex].name);
+    }
   };
 
   const home =
@@ -42,20 +184,37 @@ function Header() {
         : "/account";
   return (
     <>
-      <header className="sticky top-0 z-50 bg-ink text-cream shadow-md">
+      <header className="sticky top-0 z-50 bg-ink text-mist shadow-md">
         <div className="mx-auto max-w-[1200px] flex flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4">
           <Link to="/" className="font-display text-3xl font-bold hover:text-gold transition-colors">
-            UrbanCart
+            <img
+              src="/urban-cart-header.jpg"
+              alt="UrbanCart"
+              className="h-12 w-auto max-w-[220px] object-contain"
+            />
           </Link>
           <form
             className="relative flex-1 min-w-[240px]"
             onSubmit={handleSearchSubmit}
           >
             <input
-              name="q"
+              type="text"
+              name="product-search"
+              autoComplete="off"
               value={searchVal}
-              onChange={(e) => setSearchVal(e.target.value)}
-              className="w-full rounded-lg bg-card text-body px-5 pr-10 min-h-[40px] text-sm outline-none"
+              onChange={(e) => {
+                setSearchVal(e.target.value);
+                setSuggestionsEnabled(true);
+              }}
+              onFocus={() => setSuggestionsEnabled(true)}
+              onKeyDown={handleSearchKeyDown}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-label="Search products, categories and sellers"
+              aria-expanded={suggestionsOpen && (suggestions.length > 0 || Boolean(suggestionError))}
+              aria-controls="search-suggestions"
+              aria-activedescendant={suggestionIndex >= 0 ? `search-suggestion-${suggestions[suggestionIndex].id}` : undefined}
+              className="customer-input w-full rounded-lg bg-card text-body px-5 pr-20 min-h-[40px] text-sm outline-none"
               placeholder="Search products, categories and sellers"
             />
             {searchVal && (
@@ -69,30 +228,79 @@ function Header() {
                   const qs = next.toString();
                   navigate(qs ? `/products?${qs}` : "/products");
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-lg px-1 font-bold leading-none"
+                className="absolute right-11 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-lg px-1 font-bold leading-none"
                 title="Clear search"
                 aria-label="Clear search"
               >
                 ×
               </button>
             )}
+            <button
+              type="submit"
+              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+              aria-label="Search"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+              </svg>
+            </button>
+            {suggestionsOpen && (suggestions.length > 0 || suggestionError) && (
+              <div
+                id="search-suggestions"
+                role={suggestionError ? "status" : "listbox"}
+                className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-line bg-card text-body shadow-lg"
+              >
+                {suggestionError
+                  ? <p className="px-4 py-3 text-sm text-muted" role="alert">{suggestionError}</p>
+                  : suggestions.map((item, index) => (
+                    <button
+                      key={item.id}
+                      id={`search-suggestion-${item.id}`}
+                      type="button"
+                      role="option"
+                      aria-selected={index === suggestionIndex}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setSuggestionIndex(index)}
+                      onClick={() => {
+                        setSearchVal(item.name);
+                        submitSearch(item.name);
+                      }}
+                      className={`block w-full px-4 py-3 text-left text-sm ${
+                        index === suggestionIndex ? "bg-gold/20" : "hover:bg-sand/50"
+                      }`}
+                    >
+                      {item.name}
+                    </button>
+                  ))}
+              </div>
+            )}
           </form>
-          <nav className="flex items-center gap-6 text-sm font-medium">
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
             {user?.role === "seller" ? (
               <>
-                <Link to="/seller/dashboard" className="header-nav-link">Seller workspace</Link>
-                <button onClick={() => setShowLogoutModal(true)} className="header-nav-link">Logout</button>
+                <Link to="/seller/dashboard" className="header-nav-link gap-1.5"><NavIcon name="store" />Seller workspace</Link>
+                <button onClick={() => setShowLogoutModal(true)} className="header-nav-link gap-1.5"><NavIcon name="logout" />Logout</button>
               </>
             ) : (
               <>
-                <Link to="/" className="header-nav-link">Home</Link>
-                <Link to="/wishlist" className="header-nav-link">Wishlist</Link>
-                <Link to="/cart" className="header-nav-link">Cart{count > 0 && <span className="ml-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{count}</span>}</Link>
+                <Link to="/" className="header-nav-link gap-1.5"><NavIcon name="home" />Home</Link>
+                <Link to="/wishlist" className="header-nav-link gap-1.5"><NavIcon name="wishlist" />Wishlist</Link>
+                <Link to="/cart" className="header-nav-link gap-1.5"><NavIcon name="cart" />Cart{count > 0 && <span className="ml-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{count}</span>}</Link>
                 {user ? <>
-                  <Link to={home} className="header-nav-link">{user.role === "customer" ? "My account" : "Dashboard"}</Link>
-                  {user.role === "customer" && <Link to="/orders" className="header-nav-link">My orders</Link>}
-                  <button onClick={() => setShowLogoutModal(true)} className="header-nav-link">Logout</button>
-                </> : <Link to="/login" className="header-nav-link">Log in</Link>}
+                  <Link to={home} className="header-nav-link gap-1.5"><NavIcon name={user.role === "customer" ? "account" : "dashboard"} />{user.role === "customer" ? "My account" : "Dashboard"}</Link>
+                  {user.role === "customer" && <Link to="/orders" className="header-nav-link gap-1.5"><NavIcon name="orders" />My orders</Link>}
+                  <button onClick={() => setShowLogoutModal(true)} className="header-nav-link gap-1.5"><NavIcon name="logout" />Logout</button>
+                </> : <Link to="/login" className="header-nav-link gap-1.5"><NavIcon name="login" />Log in</Link>}
               </>
             )}
           </nav>
@@ -230,18 +438,24 @@ function CategoryStrip() {
   );
 }
 
-function Footer() {
+function Footer({ className = "" }) {
   return (
-    <footer className="bg-ink text-cream mt-16 border-t border-[#2A2A2A]">
+    <footer className={`bg-ink text-mist mt-16 border-t border-white/10 ${className}`}>
       <div className="mx-auto max-w-[1200px] flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-4 text-sm">
-        <Link to="/" className="font-display text-3xl font-bold text-cream hover:text-gold transition-colors">
-          UrbanCart
+        <Link to="/" className="font-display text-3xl font-bold text-mist hover:text-gold transition-colors">
+          <img
+            src="/urban-cart-footer.jpg"
+            alt="UrbanCart"
+            className="h-12 w-auto max-w-[240px] object-contain"
+          />
         </Link>
         <nav className="flex items-center gap-6 text-sm font-medium">
           <Link to="/about" className="header-nav-link">About</Link>
           <Link to="/help" className="header-nav-link">Help</Link>
           <Link to="/seller/apply" className="header-nav-link">Sell on UrbanCart</Link>
-          <Link to="/terms" className="header-nav-link">Terms</Link>
+          <Link to="/privacy-policy" className="header-nav-link">Privacy Policy</Link>
+          <Link to="/terms" className="header-nav-link">Terms and Conditions</Link>
+          <Link to="/contact" className="header-nav-link">Contact</Link>
         </nav>
       </div>
     </footer>
@@ -252,18 +466,30 @@ export default function Layout() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const isHomePage = location.pathname === "/";
+  const isProductListingPage =
+    location.pathname === "/search" ||
+    location.pathname === "/products" ||
+    location.pathname.startsWith("/category/");
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-mist p-6">
+        <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">
+          Loading your account...
+        </p>
+      </main>
+    );
+  }
   // A seller who opens a customer-store URL is returned to the separate seller workspace.
   if (user?.role === "seller") return <Navigate to={user.seller_status === "approved" ? "/seller/dashboard" : "/seller/application"} replace />;
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-mist">
       <Header />
       {isHomePage && <CategoryStrip />}
       <main className="flex-1 mx-auto w-full max-w-[1200px] px-6 py-8">
         <Outlet />
       </main>
-      <Footer />
+      <Footer className={isProductListingPage ? "relative z-50" : ""} />
     </div>
   );
 }

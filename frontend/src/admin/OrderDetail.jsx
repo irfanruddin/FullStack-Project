@@ -15,8 +15,8 @@ export default function OrderDetail() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  if (error) return <p className="text-red-800">{error}</p>;
-  if (!o) return <p className="text-muted">Loading...</p>;
+  if (error) return <p className="text-red-800" role="alert">{error}</p>;
+  if (!o) return <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading order...</p>;
 
   const cancelled = o.status === "cancelled";
   const step = FLOW.indexOf(o.status);

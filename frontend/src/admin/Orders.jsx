@@ -17,8 +17,8 @@ export default function Orders() {
         <SearchBox placeholder="Search order number or customer" onSearch={(v) => { setQ(v); setPage(1); }} />
       </div>
       <Card title="All orders">
-        {error && <p className="text-red-800">{error}</p>}
-        {!data ? <p className="text-muted">Loading...</p> : data.items.length === 0 ? <Empty>No orders found.</Empty> : (
+        {error && <p className="text-red-800" role="alert">{error}</p>}
+        {!data ? <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading orders...</p> : data.items.length === 0 ? <Empty>No orders found.</Empty> : (
           <table className="w-full"><thead><tr><Th>Order</Th><Th>Customer</Th><Th>Seller</Th><Th>Items</Th><Th>Total</Th><Th>Payment</Th><Th>Status</Th><Th /></tr></thead>
             <tbody>{data.items.map((o) => (
               <tr key={o.id}><Td>{o.order_number}<br /><span className="text-xs text-muted">{fmtDate(o.placed_at)}</span></Td><Td>{o.customer}</Td><Td>{o.seller}</Td><Td>{o.items}</Td><Td>{inr(o.total)}</Td>

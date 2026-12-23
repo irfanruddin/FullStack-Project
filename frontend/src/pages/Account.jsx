@@ -58,14 +58,14 @@ export default function Account() {
             <div className="grid gap-x-6 md:grid-cols-2">
               <Field label="Full name">
                 <input
-                  className="input"
+                  className="input customer-input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </Field>
               <Field label="Phone number">
                 <input
-                  className="input"
+                  className="input customer-input"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   inputMode="numeric"
@@ -73,7 +73,7 @@ export default function Account() {
               </Field>
             </div>
             <Field label="Email" hint="Your email cannot be changed here.">
-              <input className="input bg-cream" value={user.email} readOnly />
+              <input className="input customer-input bg-mist" value={user.email} readOnly />
             </Field>
             <button className="btn-gold">Save changes</button>
           </form>
@@ -86,6 +86,7 @@ export default function Account() {
                 <PasswordInput
                   value={cur}
                   onChange={(e) => setCur(e.target.value)}
+                  className="customer-input"
                   placeholder="Enter current password"
                   autoComplete="current-password"
                 />
@@ -94,6 +95,7 @@ export default function Account() {
                 <PasswordInput
                   value={next}
                   onChange={(e) => setNext(e.target.value)}
+                  className="customer-input"
                   placeholder="At least 8 characters"
                   autoComplete="new-password"
                 />

@@ -18,8 +18,8 @@ export default function Sellers() {
         <SearchBox placeholder="Search sellers" onSearch={(v) => { setQ(v); setPage(1); }} />
       </div>
       <Card title="Seller applications and accounts">
-        {error && <p className="text-red-800">{error}</p>}
-        {!data ? <p className="text-muted">Loading...</p> : data.items.length === 0 ? <Empty>No sellers in this list.</Empty> : (
+        {error && <p className="text-red-800" role="alert">{error}</p>}
+        {!data ? <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading sellers...</p> : data.items.length === 0 ? <Empty>No sellers in this list.</Empty> : (
           <table className="w-full"><thead><tr><Th>Seller</Th><Th>Shop</Th><Th>Applied</Th><Th>Products</Th><Th>Status</Th><Th /></tr></thead>
             <tbody>{data.items.map((s) => (
               <tr key={s.id}><Td>{s.owner}</Td><Td>{s.shop_name}</Td><Td>{fmtDate(s.applied_at)}</Td><Td>{s.products}</Td><Td><Pill s={s.status} /></Td>

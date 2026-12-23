@@ -10,8 +10,8 @@ export default function Reports() {
     <div>
       <h1 className="font-display text-4xl mb-6">Reports</h1>
       <div className="mb-5"><Tabs items={[["7d", "Last 7 days"], ["30d", "Last 30 days"], ["year", "This year"]]} active={period} onChange={setPeriod} /></div>
-      {error && <p className="text-red-800">{error}</p>}
-      {!data ? <p className="text-muted">Loading...</p> : (
+      {error && <p className="text-red-800" role="alert">{error}</p>}
+      {!data ? <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading report...</p> : (
         <>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi title="Sales" value={inr(data.kpis.sales)} /><Kpi title="Orders" value={data.kpis.orders} />

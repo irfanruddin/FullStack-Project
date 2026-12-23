@@ -61,20 +61,20 @@ export default function AddressForm() {
       <form onSubmit={submit} className="card p-6" noValidate>
         <ErrorBox>{error}</ErrorBox>
         <div className="grid gap-x-6 md:grid-cols-2">
-          <Field label="Full name" error={errors.full_name}><input className="input" value={f.full_name} onChange={set("full_name")} /></Field>
-          <Field label="Phone number" error={errors.phone}><input className="input" value={f.phone} onChange={set("phone")} inputMode="numeric" /></Field>
+          <Field label="Full name" error={errors.full_name}><input className="input customer-input" value={f.full_name} onChange={set("full_name")} /></Field>
+          <Field label="Phone number" error={errors.phone}><input className="input customer-input" value={f.phone} onChange={set("phone")} inputMode="numeric" /></Field>
         </div>
         <div className="grid gap-x-6 md:grid-cols-3">
-          <Field label="Pincode" error={errors.pincode}><input className="input" value={f.pincode} onChange={set("pincode")} inputMode="numeric" /></Field>
-          <Field label="City" error={errors.city}><input className="input" value={f.city} onChange={set("city")} /></Field>
-          <Field label="State" error={errors.state}><input className="input" value={f.state} onChange={set("state")} /></Field>
+          <Field label="Pincode" error={errors.pincode}><input className="input customer-input" value={f.pincode} onChange={set("pincode")} inputMode="numeric" /></Field>
+          <Field label="City" error={errors.city}><input className="input customer-input" value={f.city} onChange={set("city")} /></Field>
+          <Field label="State" error={errors.state}><input className="input customer-input" value={f.state} onChange={set("state")} /></Field>
         </div>
-        <Field label="Street address" error={errors.street}><input className="input" value={f.street} onChange={set("street")} placeholder="House number, street, area" /></Field>
+        <Field label="Street address" error={errors.street}><input className="input customer-input" value={f.street} onChange={set("street")} placeholder="House number, street, area" /></Field>
         <p className="label">Save address as</p>
         <div className="mb-5 flex gap-3">
           {["Home", "Work"].map((l) => (
             <button type="button" key={l} onClick={() => setF({ ...f, label: l })}
-              className={`rounded-full px-6 py-2 text-sm ${f.label === l ? "bg-gold font-bold" : "border border-line bg-cream"}`}>{l}</button>
+              className={`rounded-full px-6 py-2 text-sm ${f.label === l ? "bg-gold font-bold" : "border border-line bg-mist"}`}>{l}</button>
           ))}
         </div>
         <label className="mb-6 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_default} onChange={(e) => setF({ ...f, is_default: e.target.checked })} /> Use this as my default address</label>

@@ -34,8 +34,8 @@ export default function ResetPassword() {
       <p className="mt-2 mb-6 text-muted">This link works once.</p>
       <ErrorBox>{!token ? "This reset link is missing its token. Ask for a new link." : error}</ErrorBox>
       <form onSubmit={submit} noValidate>
-        <Field label="New password"><PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" autoComplete="new-password" /></Field>
-        <Field label="Confirm new password"><PasswordInput value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Repeat the password" autoComplete="new-password" /></Field>
+        <Field label="New password"><PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} className="customer-input" placeholder="New password" autoComplete="new-password" /></Field>
+        <Field label="Confirm new password"><PasswordInput value={pw2} onChange={(e) => setPw2(e.target.value)} className="customer-input" placeholder="Repeat the password" autoComplete="new-password" /></Field>
         <button className="btn-gold w-full min-h-[50px]" disabled={busy || !token}>{busy ? "Please wait..." : "Change password"}</button>
       </form>
       <p className="mt-6 text-center text-sm"><Link className="link" to="/forgot-password">Need a new link?</Link></p>

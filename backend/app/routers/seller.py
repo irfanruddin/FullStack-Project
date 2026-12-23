@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from ..config import settings
 from ..database import get_db
-from ..models import (Seller, User, Product, ProductImage, Category, Order, OrderItem,
-                      OrderStatusHistory, ReturnRequest, now)
+from ..models import (Seller, User, Product, ProductImage, Category, Order, OrderItem, Review,
+                      CartItem, WishlistItem, OrderStatusHistory, ReturnRequest, now)
 from ..security import get_approved_seller, require_role, hash_password
 
 router = APIRouter(prefix="/seller", tags=["Seller workspace"])
@@ -173,10 +173,16 @@ def update_product(product_id: int, body: ProductIn, seller: Seller = Depends(ge
 def delete_product(product_id: int, seller: Seller = Depends(get_approved_seller), db: Session = Depends(get_db)):
     p = db.query(Product).filter(Product.id == product_id, Product.seller_id == seller.id).first()
     if p is None: raise HTTPException(404, "Product not found.")
-    if db.query(OrderItem).filter(OrderItem.product_id == p.id).first():
+    has_order_history = db.query(OrderItem.id).filter(OrderItem.product_id == p.id).first()
+    has_reviews = db.query(Review.id).filter(Review.product_id == p.id).first()
+    has_cart_items = db.query(CartItem.id).filter(CartItem.product_id == p.id).first()
+    has_wishlist_items = db.query(WishlistItem.id).filter(WishlistItem.product_id == p.id).first()
+    if has_order_history or has_reviews or has_cart_items or has_wishlist_items:
         p.status = "hidden"
         db.commit()
-        return {"message": "This product has order history, so it was hidden instead of permanently deleted."}
+        if has_order_history or has_reviews:
+            return {"message": "This product has order or review history, so it was hidden instead of permanently deleted."}
+        return {"message": "This product is in a customer cart or wishlist, so it was hidden instead of permanently deleted."}
     db.delete(p); db.commit()
     return {"message": "Product deleted."}
 

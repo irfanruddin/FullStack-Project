@@ -1,5 +1,6 @@
 """All settings in one place. Values come from the .env file."""
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -36,6 +37,8 @@ class Settings:
     SHIP_BACK_DAYS = int(os.getenv("SHIP_BACK_DAYS", "5"))
 
     UPLOAD_DIR = os.getenv("UPLOAD_DIR", "uploads")
+    if not os.path.isabs(UPLOAD_DIR):
+        UPLOAD_DIR = str((Path(__file__).resolve().parents[2] / UPLOAD_DIR).resolve())
 
 
 settings = Settings()

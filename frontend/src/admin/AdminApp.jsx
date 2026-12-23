@@ -8,6 +8,7 @@ import Orders from "./Orders";
 import OrderDetail from "./OrderDetail";
 import Returns from "./Returns";
 import Reports from "./Reports";
+import { NotFoundPage } from "../pages/SitePages";
 
 // Mounted at /admin/* in App.jsx. Every page inside is for admins only.
 export default function AdminApp() {
@@ -22,6 +23,7 @@ export default function AdminApp() {
         <Route path="orders/:id" element={<OrderDetail />} />
         <Route path="returns" element={<Returns />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

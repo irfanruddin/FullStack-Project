@@ -8,7 +8,7 @@ export default function Steps({ current }) {
         const done = n < current, active = n === current;
         return (
           <li key={label} className="flex items-center gap-3">
-            <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold ${done ? "border-gold bg-gold" : active ? "border-ink bg-ink text-cream" : "border-line bg-card text-muted"}`}>{n}</span>
+            <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold ${done ? "border-gold bg-gold" : active ? "border-ink bg-ink text-mist" : "border-line bg-card text-muted"}`}>{n}</span>
             <span className={active ? "font-bold" : ""}>{label}</span>
             {n < steps.length && <span className={`h-0.5 w-10 ${done ? "bg-gold" : "bg-line"}`} />}
           </li>

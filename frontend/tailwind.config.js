@@ -1,16 +1,20 @@
-/** Brand colours from the UrbanCart design: black, gold and cream. */
+/** Brand colors use the shared UrbanCart palette variables. */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        ink: "#000000",
-        gold: { DEFAULT: "#D4AF37", dark: "#7A5F10" },
-        cream: "#F7F1E3",
-        card: "#FFFDF7",
-        line: "#E3D8BC",
-        muted: "#5E5546",
-        body: "#26211A",
+        ink: "rgb(var(--uc-ink) / <alpha-value>)",
+        gold: {
+          DEFAULT: "rgb(var(--uc-gold) / <alpha-value>)",
+          dark: "rgb(var(--uc-gold-dark) / <alpha-value>)",
+        },
+        mist: "rgb(var(--uc-mist) / <alpha-value>)",
+        card: "rgb(var(--uc-card) / <alpha-value>)",
+        line: "rgb(var(--uc-line) / <alpha-value>)",
+        muted: "rgb(var(--uc-muted) / <alpha-value>)",
+        body: "rgb(var(--uc-body) / <alpha-value>)",
+        sand: "rgb(var(--uc-sand) / <alpha-value>)",
       },
       fontFamily: {
         display: ["Fraunces", "Georgia", "serif"],

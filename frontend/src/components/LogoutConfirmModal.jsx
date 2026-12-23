@@ -9,13 +9,13 @@ function LogoutConfirmModal({ isOpen, onCancel, onConfirm }) {
           type="button"
           onClick={onCancel}
           aria-label="Close"
-          className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-neutral-200/50 hover:text-ink transition-colors"
+          className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-mist/70 hover:text-ink transition-colors"
         >
           <span className="text-xl font-bold leading-none">✕</span>
         </button>
 
         {/* Logout Icon */}
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700 border border-amber-200">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sand text-gold-dark border border-gold/30">
           <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
@@ -34,7 +34,7 @@ function LogoutConfirmModal({ isOpen, onCancel, onConfirm }) {
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-line bg-card px-5 py-3 font-bold text-ink transition hover:bg-neutral-100"
+            className="flex-1 rounded-xl border border-line bg-card px-5 py-3 font-bold text-ink transition hover:bg-mist"
           >
             Cancel
           </button>

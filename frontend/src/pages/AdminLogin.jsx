@@ -28,9 +28,9 @@ export default function AdminLogin() {
 
   return (
     <div className="min-h-screen">
-      <div className="flex items-center justify-between bg-ink px-8 py-5 text-cream">
+      <div className="flex items-center justify-between bg-ink px-8 py-5 text-mist">
         <span className="font-display text-3xl font-bold">UrbanCart</span>
-        <span className="text-sm text-[#CFC6AE]">Admin</span>
+        <span className="text-sm text-mist/80">Admin</span>
       </div>
       <div className="card mx-auto mt-16 w-full max-w-[440px] p-8">
         <h1 className="font-display text-3xl">Admin sign in</h1>

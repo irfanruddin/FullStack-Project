@@ -19,10 +19,10 @@ function Doc({ sellerId, doc }) {
   }, [sellerId, doc.id]);
   return (
     <div>
-      <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg bg-[#E8D9A8]">
+      <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg bg-sand">
         {failed ? <span className="text-sm text-muted">File not found</span>
-          : !url ? <span className="text-sm text-muted">Loading...</span>
-          : type.startsWith("image/") ? <img src={url} alt={doc.kind} className="h-full w-full object-cover" />
+          : !url ? <span className="loading-state text-sm text-muted" role="status" aria-live="polite" aria-busy="true">Loading document...</span>
+          : type.startsWith("image/") ? <img src={url} alt={doc.kind} loading="lazy" decoding="async" className="h-full w-full object-cover" />
           : <a href={url} target="_blank" rel="noreferrer" className="link">Open {doc.name || "file"}</a>}
       </div>
       <p className="mt-1 text-center text-xs text-muted">{label(doc.kind)}</p>
@@ -38,8 +38,8 @@ export default function SellerReview() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  if (error) return <p className="text-red-800">{error}</p>;
-  if (!s) return <p className="text-muted">Loading...</p>;
+  if (error) return <p className="text-red-800" role="alert">{error}</p>;
+  if (!s) return <p className="loading-state text-muted" role="status" aria-live="polite" aria-busy="true">Loading seller details...</p>;
 
   async function act(path, body, ok) {
     setMsg(""); setErr("");

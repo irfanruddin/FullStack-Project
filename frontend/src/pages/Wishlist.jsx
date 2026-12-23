@@ -33,7 +33,7 @@ export default function Wishlist() {
         {shown.length > 0 && <button className="btn-outline" onClick={moveAll}>Move all to cart</button>}
       </div>
       <div className="mt-4"><ErrorBox>{error}</ErrorBox><NoticeBox>{msg}</NoticeBox></div>
-      {items === null && !error && <p className="mt-6 text-muted">Loading...</p>}
+      {items === null && !error && <p className="loading-state mt-6 text-muted" role="status" aria-live="polite" aria-busy="true">Loading wishlist...</p>}
       {items && shown.length === 0 && (
         <div className="card mt-6 p-12 text-center">
           <h2 className="font-display text-3xl">Your wishlist is empty</h2>

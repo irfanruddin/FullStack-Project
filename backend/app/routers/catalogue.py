@@ -130,11 +130,41 @@ def categories(db: Session = Depends(get_db)):
 
 
 # ---------- product list and search ----------
+@router.get("/products/suggestions")
+def product_suggestions(q: str = Query(..., min_length=2), db: Session = Depends(get_db)):
+    search_text = " ".join(q.split())
+    if len(search_text) < 2:
+        return []
+
+    matches = visible_filter(db.query(Product)).filter(Product.name.ilike(f"%{search_text}%"))
+    rows = (matches.order_by(
+        case(
+            (Product.name.ilike(search_text), 0),
+            (Product.name.ilike(f"{search_text}%"), 1),
+            else_=2,
+        ),
+        Product.id.desc(),
+    ).limit(6).all())
+    return [{"id": product.id, "name": product.name} for product in rows]
+
+
+@router.get("/products/sellers")
+def product_sellers(db: Session = Depends(get_db)):
+    rows = (db.query(Seller.id, Seller.shop_name)
+            .join(Product, Product.seller_id == Seller.id)
+            .join(User, Seller.user_id == User.id)
+            .filter(Product.status == "active", Seller.status == "approved", User.status == "active")
+            .distinct()
+            .order_by(Seller.shop_name, Seller.id)
+            .all())
+    return [{"id": seller_id, "shop_name": shop_name} for seller_id, shop_name in rows]
+
+
 @router.get("/products")
 def list_products(
     category_id: Optional[str] = None, sub_id: Optional[int] = None, q: Optional[str] = None,
     min_price: Optional[float] = None, max_price: Optional[float] = None,
-    rating: Optional[float] = None, in_stock: bool = False,
+    rating: Optional[float] = None, in_stock: bool = False, seller_id: Optional[int] = None,
     sort: str = "newest", page: int = Query(1, ge=1), limit: int = Query(9, ge=1, le=48),
     db: Session = Depends(get_db),
 ):
@@ -186,6 +216,8 @@ def list_products(
         query = query.filter(func.coalesce(r.c.avg, 0) >= rating)
     if in_stock:
         query = query.filter(Product.stock > 0)
+    if seller_id is not None:
+        query = query.filter(Product.seller_id == seller_id)
 
     if sort == "price_low":
         query = query.order_by(Product.price.asc(), Product.id.desc())
@@ -196,8 +228,16 @@ def list_products(
     elif sort == "rating":
         query = query.order_by(func.coalesce(r.c.avg, 0).desc(), Product.id.desc())
     elif sort == "relevance" and q and q.strip():
-        first_word = q.split()[0]
-        query = query.order_by(case((Product.name.ilike(f"{first_word}%"), 0), else_=1), Product.id.desc())
+        search_text = " ".join(q.split())
+        query = query.order_by(
+            case(
+                (Product.name.ilike(search_text), 0),
+                (Product.name.ilike(f"{search_text}%"), 1),
+                (Product.name.ilike(f"%{search_text}%"), 2),
+                else_=3,
+            ),
+            Product.id.desc(),
+        )
     else:
         query = query.order_by(Product.id.desc())
 

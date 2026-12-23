@@ -48,13 +48,19 @@ export default function Register() {
       <p className="mt-2 mb-6 text-muted">It takes less than a minute.</p>
       <ErrorBox>{error}</ErrorBox>
       <form onSubmit={submit} noValidate>
-        <Field label="Full name" error={errors.name}><input className="input" value={f.name} onChange={set("name")} placeholder="Your name" /></Field>
-        <Field label="Email" error={errors.email}><input className="input" value={f.email} onChange={set("email")} placeholder="you@example.com" autoComplete="email" /></Field>
-        <Field label="Phone number" error={errors.phone}><input className="input" value={f.phone} onChange={set("phone")} placeholder="10-digit number" inputMode="numeric" /></Field>
+        <Field label="Full name" error={errors.name}><input className="input customer-input" value={f.name} onChange={set("name")} placeholder="Your name" /></Field>
+        <Field label="Email" error={errors.email}><input className="input customer-input" value={f.email} onChange={set("email")} placeholder="you@example.com" autoComplete="email" /></Field>
+        <Field label="Phone number" error={errors.phone}><input className="input customer-input" value={f.phone} onChange={set("phone")} placeholder="10-digit number" inputMode="numeric" /></Field>
         <Field label="Password" error={errors.password} hint="Use at least 8 characters with a letter and a number.">
-          <PasswordInput value={f.password} onChange={set("password")} placeholder="Create a password" autoComplete="new-password" />
+          <PasswordInput value={f.password} onChange={set("password")} className="customer-input" placeholder="Create a password" autoComplete="new-password" />
         </Field>
-        <label className="flex items-center gap-2 text-sm mb-1"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I agree to the Terms and Privacy Policy</label>
+        <label className="mb-1 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          <span>
+            I agree to the <Link className="link" to="/terms">Terms and Conditions</Link>
+            {" "}and <Link className="link" to="/privacy-policy">Privacy Policy</Link>
+          </span>
+        </label>
         {errors.agree && <p className="text-xs text-red-700 mb-3">{errors.agree}</p>}
         <button className="btn-gold w-full min-h-[50px] mt-4" disabled={busy}>{busy ? "Please wait..." : "Create account"}</button>
       </form>

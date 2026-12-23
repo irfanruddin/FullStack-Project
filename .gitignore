@@ -20,3 +20,4 @@ backend/uploads/*
 .idea/
 .DS_Store
 Thumbs.db
+.xlsx
