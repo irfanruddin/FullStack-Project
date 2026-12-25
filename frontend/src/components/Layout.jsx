@@ -83,6 +83,7 @@ function Header() {
   const { user, logout } = useAuth();
   const { count } = useCart();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const urlQ = searchParams.get("q") || "";
@@ -182,19 +183,52 @@ function Header() {
       : user?.role === "admin"
         ? "/admin"
         : "/account";
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
+
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const confirmMobileLogout = () => {
+    closeMobileMenu();
+    setShowLogoutModal(true);
+  };
+
   return (
     <>
       <header className="sticky top-0 z-50 bg-ink text-mist shadow-md">
-        <div className="mx-auto max-w-[1200px] flex flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4">
-          <Link to="/" className="font-display text-3xl font-bold hover:text-gold transition-colors">
+        <div className="header-inner mx-auto max-w-[1200px] flex flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4">
+          <Link to="/" className="header-brand font-display text-3xl font-bold hover:text-gold transition-colors">
             <img
               src="/urban-cart-header.jpg"
               alt="UrbanCart"
               className="h-12 w-auto max-w-[220px] object-contain"
             />
           </Link>
+          <button
+            type="button"
+            className="header-mobile-toggle"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
           <form
-            className="relative flex-1 min-w-[240px]"
+            className="header-search relative flex-1 min-w-[240px]"
             onSubmit={handleSearchSubmit}
           >
             <input
@@ -214,7 +248,7 @@ function Header() {
               aria-expanded={suggestionsOpen && (suggestions.length > 0 || Boolean(suggestionError))}
               aria-controls="search-suggestions"
               aria-activedescendant={suggestionIndex >= 0 ? `search-suggestion-${suggestions[suggestionIndex].id}` : undefined}
-              className="customer-input w-full rounded-lg bg-card text-body px-5 pr-20 min-h-[40px] text-sm outline-none"
+              className="customer-input search-input w-full rounded-lg bg-card text-body px-5 pr-20 min-h-[40px] text-sm outline-none"
               placeholder="Search products, categories and sellers"
             />
             {searchVal && (
@@ -285,7 +319,7 @@ function Header() {
               </div>
             )}
           </form>
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
+          <nav className="header-desktop-nav flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
             {user?.role === "seller" ? (
               <>
                 <Link to="/seller/dashboard" className="header-nav-link gap-1.5"><NavIcon name="store" />Seller workspace</Link>
@@ -305,6 +339,43 @@ function Header() {
             )}
           </nav>
         </div>
+        <button
+          type="button"
+          className={`mobile-menu-overlay${mobileMenuOpen ? " is-open" : ""}`}
+          aria-label="Close menu"
+          aria-hidden={!mobileMenuOpen}
+          tabIndex={mobileMenuOpen ? 0 : -1}
+          onClick={closeMobileMenu}
+        />
+        <aside
+          id="mobile-navigation"
+          className={`mobile-menu-panel${mobileMenuOpen ? " is-open" : ""}`}
+          aria-label="Main navigation"
+          aria-hidden={!mobileMenuOpen}
+        >
+          <Link to="/" className="mobile-menu-brand" onClick={closeMobileMenu}>
+            <img src="/urban-cart-header.jpg" alt="UrbanCart" />
+          </Link>
+          <nav className="mobile-menu-nav">
+            {user?.role === "seller" ? (
+              <>
+                <Link to="/seller/dashboard" className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name="store" /></span>Seller workspace</Link>
+                <button type="button" onClick={confirmMobileLogout} className="mobile-menu-link"><span className="mobile-menu-icon"><NavIcon name="logout" /></span>Logout</button>
+              </>
+            ) : (
+              <>
+                <Link to="/" className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name="home" /></span>Home</Link>
+                <Link to="/wishlist" className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name="wishlist" /></span>Wishlist</Link>
+                <Link to="/cart" className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name="cart" /></span>Cart{count > 0 && <span className="ml-auto rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{count}</span>}</Link>
+                {user ? <>
+                  <Link to={home} className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name={user.role === "customer" ? "account" : "dashboard"} /></span>{user.role === "customer" ? "My account" : "Dashboard"}</Link>
+                  {user.role === "customer" && <Link to="/orders" className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name="orders" /></span>My orders</Link>}
+                  <button type="button" onClick={confirmMobileLogout} className="mobile-menu-link"><span className="mobile-menu-icon"><NavIcon name="logout" /></span>Logout</button>
+                </> : <Link to="/login" className="mobile-menu-link" onClick={closeMobileMenu}><span className="mobile-menu-icon"><NavIcon name="login" /></span>Log in</Link>}
+              </>
+            )}
+          </nav>
+        </aside>
       </header>
       <LogoutConfirmModal
         isOpen={showLogoutModal}

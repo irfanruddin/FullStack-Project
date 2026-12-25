@@ -282,7 +282,7 @@ export default function Home() {
             >
               <div className="flex min-w-0 items-center gap-3">
                 <CategoryArtwork name={c.name} />
-                <div className="min-w-0">
+                <div className="category-card-title min-w-0">
                   <Link
                     to={`/category/${c.id}`}
                     className="inline-block rounded font-display text-lg font-bold leading-tight text-ink transition-colors group-hover:text-gold-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:text-xl"
@@ -293,6 +293,13 @@ export default function Home() {
                     {c.children.length} subcategories
                   </p>
                 </div>
+                <Link
+                  to={`/category/${c.id}`}
+                  className="category-shop-link category-shop-link-mobile"
+                >
+                  <span>Browse all</span>
+                  <span className="category-shop-arrow" aria-hidden="true">→</span>
+                </Link>
               </div>
 
               <div className="category-subcategories mt-3">
@@ -307,10 +314,10 @@ export default function Home() {
                 ))}
               </div>
 
-              <div className="mt-auto pt-3">
+              <div className="category-shop-footer mt-auto pt-3">
                 <Link
                   to={`/category/${c.id}`}
-                  className="category-shop-link"
+                  className="category-shop-link category-shop-link-desktop"
                 >
                   <span>Browse all</span>
                   <span className="category-shop-arrow" aria-hidden="true">→</span>

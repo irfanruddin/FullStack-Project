@@ -6,6 +6,9 @@ import { useModal } from "../components/ModalContext";
 const money = (value) => `₹${Number(value || 0).toFixed(2)}`;
 const label = (value) => String(value || "").replaceAll("_", " ");
 const dateTime = (value) => value ? new Date(value).toLocaleString() : "—";
+const shortDate = (value) => value
+  ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+  : "—";
 
 export default function Orders() {
   const modal = useModal();
@@ -148,36 +151,38 @@ export default function Orders() {
         return (
           <article
             key={order.id}
-            className="rounded-xl border border-line bg-card p-5 shadow-sm"
+            className="order-card rounded-xl border border-line bg-card p-5 shadow-sm"
           >
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
+            <div className="order-card-header flex flex-wrap items-start justify-between gap-4">
+              <div className="order-card-identity">
                 <p className="text-xs text-muted">Order number</p>
                 <h2 className="font-semibold text-ink">{order.order_number}</h2>
                 <p className="mt-1 text-sm text-muted">
-                  {order.seller_name || "Seller"} · {dateTime(order.placed_at)}
+                  <span className="order-seller-name">{order.seller_name || "Seller"}</span>
+                  <span className="order-placed-date-desktop"> · {dateTime(order.placed_at)}</span>
+                  <span className="order-placed-date-mobile">{shortDate(order.placed_at)}</span>
                 </p>
               </div>
-              <div className="text-right">
+              <div className="order-card-summary text-right">
                 <span className="rounded-full bg-sand px-3 py-1 text-sm font-semibold capitalize text-ink">
                   {label(order.status)}
                 </span>
                 <p className="mt-2 font-semibold text-ink">
                   {money(order.total)}
                 </p>
-                <p className="text-xs text-muted">Order total</p>
+                <p className="order-total-label text-xs text-muted">Order total</p>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-muted">Items</p>
-                <p className="mt-1 text-sm text-body">
+            <div className="order-card-content mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
+              <div className="order-card-items min-w-0 flex-1">
+                <p className="order-items-label text-xs font-semibold text-muted">Items</p>
+                <p className="order-items-description mt-1 text-sm text-body">
                   {itemSummary || "No item details available"}
                   {remainingItems > 0 && `, +${remainingItems} more`}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="order-card-actions flex flex-wrap gap-2">
                 {canCancel && (
                   <button
                     disabled={busy === `cancel-${order.id}`}

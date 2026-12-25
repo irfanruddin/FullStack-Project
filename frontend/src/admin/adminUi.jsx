@@ -48,7 +48,7 @@ export function Tabs({ items, active, onChange }) {
 export function SearchBox({ placeholder, onSearch }) {
   const [v, setV] = useState("");
   useEffect(() => { const t = setTimeout(() => onSearch(v), 400); return () => clearTimeout(t); }, [v]); // eslint-disable-line
-  return <input className="input !min-h-[40px] !w-64" value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />;
+  return <input className="input search-input !min-h-[40px] !w-64" value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />;
 }
 
 export function Pager({ page, pages, onPage }) {
