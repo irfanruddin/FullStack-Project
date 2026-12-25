@@ -14,4 +14,4 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /products/*/review
 
-Sitemap: https://TODO-SET-LIVE-URL/sitemap.xml
+Sitemap: https://urbancart-livid.vercel.app/sitemap.xml

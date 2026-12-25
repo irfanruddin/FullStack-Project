@@ -1,25 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- TODO: Replace the domain and add current public product and category URLs. -->
   <url>
-    <loc>https://TODO-SET-LIVE-URL/</loc>
+    <loc>https://urbancart-livid.vercel.app/</loc>
   </url>
   <url>
-    <loc>https://TODO-SET-LIVE-URL/products</loc>
+    <loc>https://urbancart-livid.vercel.app/products</loc>
   </url>
   <url>
-    <loc>https://TODO-SET-LIVE-URL/about</loc>
+    <loc>https://urbancart-livid.vercel.app/about</loc>
   </url>
   <url>
-    <loc>https://TODO-SET-LIVE-URL/help</loc>
+    <loc>https://urbancart-livid.vercel.app/help</loc>
   </url>
   <url>
-    <loc>https://TODO-SET-LIVE-URL/privacy-policy</loc>
+    <loc>https://urbancart-livid.vercel.app/privacy-policy</loc>
   </url>
   <url>
-    <loc>https://TODO-SET-LIVE-URL/terms</loc>
+    <loc>https://urbancart-livid.vercel.app/terms</loc>
   </url>
   <url>
-    <loc>https://TODO-SET-LIVE-URL/contact</loc>
+    <loc>https://urbancart-livid.vercel.app/contact</loc>
   </url>
 </urlset>
