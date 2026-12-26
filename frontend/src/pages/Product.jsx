@@ -7,7 +7,8 @@ import { addToCart } from "../cart";
 import { Stars } from "../components/Stars";
 import ProductCard, { Heart } from "../components/ProductCard";
 import { ErrorBox, NoticeBox } from "../components/ui";
-import { Seo } from "../components/Seo";
+import { getCanonicalUrl, Seo } from "../components/Seo";
+import { getProductSeoMetadata } from "../seoMetadata";
 
 const tints = [
   "rgb(var(--uc-sand))",
@@ -65,6 +66,7 @@ export default function Product() {
   const needLogin = () => navigate("/login", { state: { from: `/products/${p.id}` } });
   const images = p.images.map(imageUrl);
   const stockLabel = { in_stock: ["In stock", "bg-green-100 text-green-800"], low_stock: [`Only ${p.stock} left`, "bg-red-100 text-red-800"], out_of_stock: ["Out of stock", "bg-line text-muted"] }[p.stock_status];
+  const productSeo = getProductSeoMetadata(p, images.filter(Boolean), getCanonicalUrl);
 
   async function onAdd() {
     if (!user) return needLogin();
@@ -94,11 +96,7 @@ export default function Product() {
 
   return (
     <div className="product-detail-page">
-      <Seo
-        title={`${p.name} | UrbanCart`}
-        description={p.description || `View ${p.name} details and shopping information on UrbanCart.`}
-        path={`/products/${p.id}`}
-      />
+      <Seo {...productSeo} />
       {!footerVisible && (
         <div className="product-sticky-cta" role="region" aria-label="Quick add to cart">
           <span className="product-sticky-cta-price">

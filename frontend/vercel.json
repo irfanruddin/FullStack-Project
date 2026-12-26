@@ -1,6 +1,78 @@
 {
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/seller",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/seller/:path*",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/payment",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/orders",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/wishlist",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/order-confirmed",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/search",
+      "destination": "/noindex.html"
+    },
+    {
+      "source": "/products/:id/review",
+      "destination": "/noindex.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

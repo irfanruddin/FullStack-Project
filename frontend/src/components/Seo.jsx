@@ -1,89 +1,14 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import {
+  cleanSeoDescription,
+  getCanonicalUrlForSite,
+  getOrganizationSchema,
+  getSiteRoot,
+  pageMetadata,
+} from "../seoMetadata";
 
-const pageMetadata = {
-  "/": {
-    title: "UrbanCart | Discover and shop online",
-    description:
-      "Discover products on UrbanCart, browse categories, compare options and shop from the storefront.",
-  },
-  "/products": {
-    title: "Shop products | UrbanCart",
-    description:
-      "Browse UrbanCart products by category, price, rating and availability.",
-  },
-  "/search": {
-    title: "Search products | UrbanCart",
-    description: "Search UrbanCart products and browse matching results.",
-  },
-  "/about": {
-    title: "About UrbanCart",
-    description:
-      "Learn about UrbanCart, its online shopping experience and the features available in the storefront.",
-  },
-  "/help": {
-    title: "Help and support | UrbanCart",
-    description:
-      "Find help with UrbanCart accounts, orders, shopping, payments and reviews.",
-  },
-  "/privacy-policy": {
-    title: "Privacy Policy | UrbanCart",
-    description:
-      "Read how UrbanCart handles information used by its accounts, shopping and order features.",
-  },
-  "/terms": {
-    title: "Terms and Conditions | UrbanCart",
-    description:
-      "Read the terms that apply when using the UrbanCart storefront and its shopping features.",
-  },
-  "/contact": {
-    title: "Contact UrbanCart",
-    description:
-      "Find UrbanCart contact information and guidance for questions about accounts and orders.",
-  },
-  "/login": {
-    title: "Sign in | UrbanCart",
-    description: "Sign in to your UrbanCart account.",
-  },
-  "/register": {
-    title: "Create an account | UrbanCart",
-    description: "Create an UrbanCart account to use customer shopping features.",
-  },
-  "/forgot-password": {
-    title: "Reset your password | UrbanCart",
-    description: "Request help recovering access to your UrbanCart account.",
-  },
-  "/cart": {
-    title: "Your cart | UrbanCart",
-    description: "Review items in your UrbanCart shopping cart.",
-    robots: "noindex,follow",
-  },
-  "/checkout": {
-    title: "Checkout | UrbanCart",
-    description: "Review your order and continue through UrbanCart checkout.",
-    robots: "noindex,follow",
-  },
-  "/payment": {
-    title: "Payment | UrbanCart",
-    description: "Complete or review payment for your UrbanCart order.",
-    robots: "noindex,follow",
-  },
-  "/orders": {
-    title: "Your orders | UrbanCart",
-    description: "View and manage orders placed through your UrbanCart account.",
-    robots: "noindex,follow",
-  },
-  "/wishlist": {
-    title: "Your wishlist | UrbanCart",
-    description: "View products saved to your UrbanCart wishlist.",
-    robots: "noindex,follow",
-  },
-  "/order-confirmed": {
-    title: "Order confirmation | UrbanCart",
-    description: "View the confirmation details for your UrbanCart order.",
-    robots: "noindex,follow",
-  },
-};
+const siteRoot = getSiteRoot(import.meta.env.VITE_SITE_URL);
 
 function routeMetadata(pathname, search) {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -125,7 +50,7 @@ function routeMetadata(pathname, search) {
       title: "Write a product review | UrbanCart",
       description: "Write a review for a product you purchased on UrbanCart.",
       path,
-      robots: "noindex,follow",
+      robots: "noindex,nofollow",
     };
   }
 
@@ -161,7 +86,7 @@ function routeMetadata(pathname, search) {
       description = "View and update your UrbanCart account profile.";
     }
 
-    return { title, description, path, robots: "noindex,follow" };
+    return { title, description, path, robots: "noindex,nofollow" };
   }
 
   if (path === "/admin/login") {
@@ -202,7 +127,7 @@ function routeMetadata(pathname, search) {
       title: "Choose a new password | UrbanCart",
       description: "Set a new password for your UrbanCart account.",
       path,
-      robots: "noindex,follow",
+      robots: "noindex,nofollow",
     };
   }
 
@@ -218,14 +143,27 @@ function routeMetadata(pathname, search) {
   };
 }
 
-export function Seo({ title, description, path, robots = "index,follow" }) {
+export function getCanonicalUrl(path) {
+  return getCanonicalUrlForSite(path, siteRoot);
+}
+
+export function Seo({
+  title,
+  description,
+  path,
+  robots = "index,follow",
+  image,
+  imageAlt = "UrbanCart online shopping",
+  type = "website",
+  structuredData = getOrganizationSchema(siteRoot),
+  schemaId = "organization",
+}) {
+  const canonicalUrl = getCanonicalUrl(path || window.location.pathname);
+  const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
   useEffect(() => {
-    const siteRoot = (
-      import.meta.env.VITE_SITE_URL || window.location.origin
-    ).replace(/\/+$/, "");
-    const cleanDescription = description.replace(/\s+/g, " ").trim().slice(0, 160);
-    const canonicalUrl = new URL(path || window.location.pathname, `${siteRoot}/`).href;
-    const imageUrl = new URL("/og-image.png", `${siteRoot}/`).href;
+    const cleanDescription = cleanSeoDescription(description);
+    const imageUrl = new URL(image || "/preview.jpg", `${siteRoot}/`).href;
 
     document.title = title;
 
@@ -241,17 +179,18 @@ export function Seo({ title, description, path, robots = "index,follow" }) {
 
     setMeta("name", "description", cleanDescription);
     setMeta("name", "robots", robots);
-    setMeta("property", "og:type", "website");
+    setMeta("property", "og:type", type);
     setMeta("property", "og:site_name", "UrbanCart");
     setMeta("property", "og:title", title);
     setMeta("property", "og:description", cleanDescription);
     setMeta("property", "og:url", canonicalUrl);
     setMeta("property", "og:image", imageUrl);
-    setMeta("property", "og:image:alt", "UrbanCart storefront in Soft Mist and Amber");
+    setMeta("property", "og:image:alt", imageAlt);
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", cleanDescription);
     setMeta("name", "twitter:image", imageUrl);
+    setMeta("name", "twitter:image:alt", imageAlt);
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -260,7 +199,35 @@ export function Seo({ title, description, path, robots = "index,follow" }) {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
-  }, [description, path, robots, title]);
+
+    let schema = document.head.querySelector(
+      `script[data-seo-schema="${schemaId}"]`,
+    );
+    if (!schema) {
+      schema = document.createElement("script");
+      schema.type = "application/ld+json";
+      schema.setAttribute("data-seo-schema", schemaId);
+      document.head.appendChild(schema);
+    }
+    schema.textContent = jsonLd;
+
+    return () => {
+      document.head
+        .querySelector(`script[data-seo-schema="${schemaId}"]`)
+        ?.remove();
+    };
+  }, [
+    description,
+    image,
+    imageAlt,
+    jsonLd,
+    path,
+    robots,
+    schemaId,
+    title,
+    type,
+    canonicalUrl,
+  ]);
 
   return null;
 }

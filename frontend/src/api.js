@@ -1,3 +1,5 @@
+import { resolveImageUrl } from "./imageUrl";
+
 // One place that talks to the backend. Adds the token, and refreshes it once if it expired.
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 
@@ -99,25 +101,7 @@ export async function api(path, opts = {}) {
 }
 
 // Product images are served by the backend from /uploads
-export const imageUrl = (path) => {
-  if (!path) return null;
-
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    if (
-      path.includes("res.cloudinary.com/") &&
-      path.includes("/image/upload/") &&
-      !path.includes("/image/upload/f_auto,q_auto/")
-    ) {
-      return path.replace(
-        "/image/upload/",
-        "/image/upload/f_auto,q_auto/",
-      );
-    }
-    return path;
-  }
-
-  return `${BASE.replace(/\/api\/v1$/, "")}/uploads/${path}`;
-};
+export const imageUrl = (path) => resolveImageUrl(path, BASE);
 
 // Downloads a file that needs the login token (for example an invoice)
 export async function downloadFile(path, filename) {
